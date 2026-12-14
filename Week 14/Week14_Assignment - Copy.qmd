@@ -57,7 +57,12 @@ library(terra)
 Precipitation<-rast("image_files/image_files/global_precipitation.tif")
 Precipitation
 #c
-Yeti<- ext(c(69.33, 97.15, 40.37, 26.93))
+Yeti<- ext(c(69.33, 97.15, 26.93, 40.37))
+Yeti
+#d
+Himalayan_Precipitation<-crop(Precipitation, Yeti)
+Himalayan_Precipitation
+plot(Himalayan_Precipitation)
 ```
 
 ### 2. Printing Maps (20 points)
@@ -71,6 +76,18 @@ b.  Add a descriptive title to the plot.
 c.  Change the palette to that of `topo.colors` (use `?topo.colors` for details) and print the resultant plot.
 
 d.  Change the palette to one from [ColorBrewer](https://colorbrewer2.org) for sequential (continuous) data.
+
+```{r}
+#a
+plot(Himalayan_Precipitation)
+#b
+plot(Himalayan_Precipitation,
+     main="Precipitation of the Himalayas")
+#c
+plot(Himalayan_Precipitation, col=topo.colors(n=50))
+#d
+plot(Himalayan_Precipitation, col=hcl.colors(n=50,palette = "PuBu"))
+```
 
 ### 3. Working with Vector Data in `terra` (20 points)
 
@@ -86,6 +103,24 @@ c.  Plot the precipitation data, and add the points of the peaks onto the plot. 
 
 d.  Add labels to the points representing the peaks to the plot.
 
+```{r}
+#a
+Himalayan_Precipitation2<-data.frame(city=c("K2", "Annapurna","Mount Everest"),
+                                     lat=c(35.93,28.53,28.05),
+                                     lon=c(76.50,83.81,86.91))
+Himalayan_Precipitation2
+#b
+Himalayan_vect<-vect(Himalayan_Precipitation2, crs=crs(Himalayan_Precipitation))
+Himalayan_vect
+#c
+plot(Himalayan_Precipitation,col=hcl.colors(n=50,palette = "PuBU",rev = TRUE))
+plot(Himalayan_vect, add=TRUE)
+#d
+plot(Himalayan_Precipitation,col=hcl.colors(n=50,palette = "PuBU",rev = TRUE))
+plot(Himalayan_vect, add=TRUE)
+text(Himalayan_vect, labels= "city",pos=4)
+```
+
 ### 4. Modifying Raster Values (20 points)
 
 a.  Load in the elevation data (`global_elevation.tif`). What are the units for these data?
@@ -95,6 +130,19 @@ b.  Convert the units of the raster to feet.
 c.  Crop the elevation data to the same geographic extent as precipitation data.
 
 d.  Plot the Himalayan elevation data.
+
+```{r}
+#a
+Elevation<-rast("image_files/image_files/global_elevation.tif")
+Elevation
+#b
+Feet<-(Elevation*3.28)
+#c
+Elevation<-crop(Feet,Yeti)
+Elevation
+#d
+plot(Elevation)
+```
 
 ### 5. Converting Raster Objects to Spatial Vector Objects (20 points)
 
@@ -111,6 +159,32 @@ d.  Convert the logical raster from (c) to a polygon.
 e.  Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
 
 f.  Save your final plot to the correct sub-directory in your RStudio Project.
+
+```{r}
+#a
+apline_min <- 13000
+
+#b
+Alpine<- Elevation > apline_min
+Alpine
+plot(Alpine)
+#c
+Alpine[Alpine] <- NA
+plot(Alpine)
+#d
+Alpine_poly<-as.polygons(Alpine)
+plot(Alpine_poly)
+
+#e
+plot(Himalayan_Precipitation, col=hcl.colors(n=50,palette = "PuBU",rev = TRUE))
+polys(x=Alpine_poly, col="cyan",alpha=0.5)
+
+#f
+png(filename = "../Week 14/Output/Himalayan_Precipitation.png")
+plot(Himalayan_Precipitation, col=hcl.colors(n=50,palette = "PuBU",rev = TRUE))
+polys(x=Alpine_poly, col="cyan",alpha=0.5)
+dev.off()
+```
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
 
